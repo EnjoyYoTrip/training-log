@@ -1,5 +1,5 @@
 // Newest version when online, last saved version when offline or if the website is taken down.
-const CACHE = 'training-log-7';
+const CACHE = 'training-log-8';
 const FILES = ['./', 'manifest.webmanifest', 'three.module.min.js', 'body.js', 'foods.js', 'fonts/vt323.woff2', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
