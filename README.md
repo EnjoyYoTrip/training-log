@@ -54,8 +54,8 @@ Each muscle is its own shape, taken from an open anatomy model and made small en
 
 - Split the CSS and JavaScript into their own files
 
-## Progression, accounts and Clank
+## Progression, accounts and Coach Iron
 
 - Finishing every set of a day fills the same day next week: one more rep each week from 8 to 12, then 5 lb more and back to 8. Missed sets repeat. Change the numbers under Fill next week, Auto settings.
 - The app opens on a sign-in screen. The first account keeps everything logged before accounts existed; later ones start empty. The PIN keeps other people out of the log on a shared screen. It does not encrypt the data. On the website version, accounts live only in that browser.
-- Clank, the kettlebell button, opens the coach on any page and gives built-in tips that don't use Claude.
+- Coach Iron, the round button, opens the coach on any page and gives built-in tips that don't use Claude.
