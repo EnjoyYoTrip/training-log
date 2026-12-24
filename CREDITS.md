@@ -15,6 +15,12 @@ Changes made: only the outer muscles are kept, grouped by the muscle names used 
 
 Changes made: rows with missing or mismatched numbers, repeats, tiny brands and store brands from far-off regions are left out, and only names, servings, calories and macros are kept. `foods.js` is shared under the same Open Database License.
 
+## Exercise steps and coaching rules
+
+`howto.js` and part of the coach's instructions in `index.html` are adapted from [IronM](https://github.com/thetahealth/ironm), under the Apache License 2.0 (`LICENSE-ironm.txt`).
+
+Changes made: translated from Chinese to English, shortened, and matched to the exercises in this app. The pike push-up guide was written for this app. IronM's pictures and animations are not used. IronM marks its exercise text as an AI-written draft.
+
 ## Everything else
 
 - [Three.js](https://threejs.org), MIT license
