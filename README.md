@@ -10,13 +10,24 @@ A workout and meal tracker made for a phone.
 - Logs meals with calories, protein, carbs and fat, plus daily targets
 - Lists past workouts so you can repeat one
 
+## Where your log is saved
+
+- **Inside Claude:** in your Claude account.
+- **Any other browser:** in that browser, on that device only. Clearing website data erases it, so save a copy now and then.
+
+The two don't sync. To move your log, open **History**, tap **Copy my log**, then use **Load a log** on the other device. Loading only adds what's missing.
+
+The "Estimate the numbers" button for meals only works inside Claude.
+
 ## Run it
 
-Everything is in `index.html`. Open it in a browser to try it.
+Open `index.html` in a browser. To use it like an app on a phone, put these files on any https website, open it and add it to the home screen. It then works offline too.
 
-**Saving only works inside Claude.** The app stores its data with Claude's artifact database, and the "Estimate the numbers" button uses Claude too. Opened anywhere else, it runs but forgets everything when you close it.
+## Files
+
+- `index.html`: the whole app
+- `manifest.webmanifest`, `sw.js`, `icon-*.png`: home screen icon and offline use
 
 ## Ideas for later
 
-- Save in the browser when the app is opened outside Claude
 - Split the CSS and JavaScript into their own files

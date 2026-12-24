@@ -78,8 +78,11 @@ form.mf{background:var(--card);border-radius:16px;padding:14px;display:grid;gap:
 <div class="four"><label>Calories<input id="mk" inputmode="decimal"></label><label>Protein g<input id="mp" inputmode="decimal"></label><label>Carbs g<input id="mc" inputmode="decimal"></label><label>Fat g<input id="mf" inputmode="decimal"></label></div>
 <div class="row"><button class="go grow" id="msave">Save meal</button><button type="button" id="mcancel" hidden>Cancel</button></div></form></section>
 
-<style>.hist{border-top:1px solid var(--line);padding:16px 0}.hist ul{margin:8px 0;padding:0;list-style:none}.hist li{display:flex;gap:12px;justify-content:space-between;padding:3px 0}.hist li span:last-child{color:var(--mute);text-align:right}</style>
-<section id="history" hidden><h2>Past workouts</h2><div id="hlist"></div></section>
+<style>.hist{border-top:1px solid var(--line);padding:16px 0}.hist ul{margin:8px 0;padding:0;list-style:none}.hist li{display:flex;gap:12px;justify-content:space-between;padding:3px 0}.hist li span:last-child{color:var(--mute);text-align:right}
+.bk{border-top:1px solid var(--line);padding:16px 0;display:grid;gap:10px}#lt{font:14px/1.4 ui-monospace,monospace;color:inherit;width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:10px}</style>
+<section id="history" hidden><h2>Past workouts</h2><div id="hlist"></div>
+<div class="bk"><h3>Backup</h3><p class="mute" id="bkt">Copy your log to keep it safe or move it to another phone or browser.</p>
+<div class="row"><button id="bcopy">Copy my log</button><button id="bfile" hidden>Save as a file</button><button id="bload">Load a log</button></div></div></section>
 </main>
 
 <style>
@@ -201,13 +204,42 @@ function sum(e,s){const w=span(s.map(x=>x.w),e.u[0]),r=span(s.map(x=>x.r),e.u[1]
 const dirty={},busy={};let stashKey='';
 const body=k=>k==='p'?P:(k[0]==='w'?W:M)[k.slice(2)],ref=k=>k==='p'?db.doc(base+'/prefs'):db.doc(base+'/lists/'+k[0]+'/'+k.slice(2));
 function stash(){if(stashKey)LS.set(stashKey,Object.fromEntries(Object.keys(dirty).map(k=>[k,body(k)])))}
-function save(k){dirty[k]=(dirty[k]||0)+1;if(!db)return;stash();clearTimeout(busy['t'+k]);busy['t'+k]=setTimeout(()=>flush(k),500)}
+function save(k){if(local)return keep(k);dirty[k]=(dirty[k]||0)+1;if(!db)return;stash();clearTimeout(busy['t'+k]);busy['t'+k]=setTimeout(()=>flush(k),500)}
 async function flush(k){if(busy[k]||!dirty[k])return;busy[k]=1;const v=dirty[k];let wait=0;
 try{await ref(k).set(clone(body(k)));if(dirty[k]===v)delete dirty[k];stash();if(!Object.keys(dirty).length)note('')}
 catch(e){wait=10000;note(e.code==='quota_exceeded'?'Storage is full, so new entries can’t be saved.':e.code==='revoked'||e.code==='not_granted'?'Saving stopped. Your latest edits are kept on this phone. Close and reopen this page.':'Not saved yet. Your edits are kept on this phone and will retry.')}
 busy[k]=0;if(dirty[k])setTimeout(()=>flush(k),wait)}
 function note(t){$('note').textContent=t;$('note').hidden=!t}
 let tt;function toast(t,undo){$('toast').firstElementChild.textContent=t;const b=$('toast').lastElementChild;b.hidden=!undo;b.onclick=()=>{undo();$('toast').hidden=true};$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
+
+/* outside Claude: one localStorage entry per day, on this device only */
+let local=false;const PRE='tl:';
+function keep(k){try{localStorage.setItem(PRE+k,JSON.stringify(body(k)));note('')}catch{note('Storage is full or blocked in this browser, so new entries aren’t being saved. Copy your log from History.')}}
+function read(k,v){try{v=JSON.parse(v)}catch{return}if(!v)return;if(k==='p')P={custom:[],goals:{},...v};else if(k[0]==='w'&&v.ex)W[k.slice(2)]=v;else if(k[0]==='m'&&v.meals)M[k.slice(2)]=v}
+function startLocal(){try{localStorage.setItem(PRE+'test','1');localStorage.removeItem(PRE+'test')}catch{return open('This browser is blocking storage, so your log won’t be saved. Turn off private browsing and reopen this page.')}
+local=true;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(PRE))read(k.slice(PRE.length),localStorage.getItem(k))}
+addEventListener('storage',e=>{if(e.key?.startsWith(PRE)&&e.newValue){read(e.key.slice(PRE.length),e.newValue);fresh()}});
+navigator.storage?.persist?.().catch(()=>{});$('bfile').hidden=false;$('bkt').textContent='Your log is saved only in this browser. Clearing its website data erases it, so save a copy now and then.';
+if(location.protocol==='https:'){const add=(r,h)=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.append(l)};add('manifest','manifest.webmanifest');add('apple-touch-icon','icon-180.png');navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+open();render()}
+
+/* backup: loading only adds what is missing, it never replaces or deletes */
+const pack=()=>JSON.stringify({app:'training-log',v:1,p:P,w:Object.values(W).filter(d=>d.ex.length),m:Object.values(M).filter(d=>d.meals.length)});
+const str=(s,n)=>String(s??'').slice(0,n),okDay=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(dt(d));
+function unpack(txt){const b=JSON.parse(txt);if(b?.app!=='training-log')throw 0;let n=0;const have=new Set(allEx().map(e=>e.id));
+const mus=a=>(Array.isArray(a)?a:[]).filter(k=>Object.hasOwn(MU,k)),nw=(b.p?.custom||[]).filter(e=>e?.id&&!have.has(e.id)).map(e=>({id:str(e.id,40),n:str(e.n,60),p:mus(e.p),s:mus(e.s),u:Array.isArray(e.u)&&e.u.length===2?e.u.map(x=>str(x,8)):['lb','reps']}));
+const g=P.goals||{},noGoal=!Object.values(g).some(x=>x!=null);if(noGoal&&b.p?.goals)P.goals=Object.fromEntries(Object.keys(MF).map(k=>[k,num(b.p.goals[k])]));
+if(nw.length)P.custom=[...(P.custom||[]),...nw];if(nw.length||noGoal)save('p');
+for(const d of b.w||[]){if(!okDay(d?.date)||!Array.isArray(d.ex))continue;const c=W[d.date]||{date:d.date,ex:[]},add=d.ex.filter(x=>x?.id&&Array.isArray(x.sets)&&!c.ex.some(y=>y.id===x.id)).map(x=>({id:str(x.id,40),sets:x.sets.map(s=>({w:num(s?.w),r:num(s?.r),d:!!s?.d}))}));
+if(!add.length)continue;c.ex.push(...add);if(!c.plan&&Object.hasOwn(PLANS,d.plan))c.plan=d.plan;W[d.date]=c;save('w-'+d.date);n++}
+for(const d of b.m||[]){if(!okDay(d?.date)||!Array.isArray(d.meals))continue;const c=M[d.date]||{date:d.date,meals:[]},add=d.meals.filter(m=>m?.id&&m.name&&!c.meals.some(y=>y.id===m.id)).map(m=>({id:str(m.id,40),name:str(m.name,200),slot:['Breakfast','Lunch','Dinner','Snack'].includes(m.slot)?m.slot:'Snack',img:/^data:image\/jpeg;base64,[\w+/=]+$/.test(m.img)?m.img:'',...Object.fromEntries(Object.keys(MF).map(k=>[k,num(m[k])]))}));
+if(!add.length)continue;c.meals.push(...add);M[d.date]=c;save('m-'+d.date);n++}
+return n}
+$('bcopy').onclick=async()=>{const t=pack();try{await navigator.clipboard.writeText(t);toast('Log copied. Paste it with Load a log on the other device.')}catch{din.innerHTML=head('Copy my log')+'<p class="mute">Select all of this text and copy it.</p><textarea id="lt" readonly aria-label="Your log"></textarea>';$('lt').value=t;dlg.showModal();$('lt').select()}};
+$('bfile').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pack()],{type:'application/json'}));a.download='training-log-'+now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
+$('bload').onclick=()=>{din.innerHTML=head('Load a log')+'<p class="mute">This adds what’s missing. Nothing you already have gets replaced.</p><textarea id="lt" aria-label="Copied log" placeholder="Paste your copied log here"></textarea><div class="row"><button class="go grow" id="lgo">Load it</button><label class="file">Choose a file<input type="file" id="lf" accept=".json,application/json"></label></div><p id="lm" role="status"></p>';
+const run=x=>{try{const n=unpack(x);dlg.close();render();toast(n?n+(n===1?' day added':' days added'):'Nothing new in that log')}catch{$('lm').textContent='That isn’t a Training log copy. Copy it again and paste all of it.'}};
+$('lgo').onclick=()=>run($('lt').value.trim());$('lf').onchange=async e=>{const f=e.target.files[0];if(f)run(await f.text())};dlg.showModal()};
 
 /* body map */
 function count(days){const h={};for(const d of days)for(const x of W[d]?.ex||[]){const e=exOf(x.id),n=x.sets.filter(s=>s.d).length;for(const[a,f]of[[e.p,1],[e.s,.5]])for(const m of a){h[m]??={n:0,plan:0};h[m].n+=n*f;if(n<x.sets.length&&d===day)h[m].plan=1}}return h}
@@ -318,7 +350,7 @@ const fresh=()=>{if(tab!=='history'&&typing()){later=true;if(tab==='train')stage
 document.addEventListener('focusout',()=>setTimeout(()=>{if(later&&!typing()){later=false;render()}},150));
 const open=t=>{ready=true;$('main').inert=false;note(t||'')};
 
-async function connect(){let cap=null,user=null,uid=null;const slow=setTimeout(()=>note('Your saved log can’t be reached yet. Still trying…'),10000);
+async function connect(){if(!window.claude)return startLocal();let cap=null,user=null,uid=null;const slow=setTimeout(()=>note('Your saved log can’t be reached yet. Still trying…'),10000);
 try{if(window.claude?.use){claude.use('sample').then(s=>{sample=s;$('est').hidden=!s}).catch(()=>{});[cap,user]=await Promise.all([claude.use('db'),claude.use('user')]);uid=user&&await user.id()}}catch{}
 if(!cap||!uid){clearTimeout(slow);return open('Not saving here. Open this page in Claude, signed in, to keep your log.')}
 base='data/users/'+uid;stashKey='tl-unsent-'+uid;const got={};
