@@ -13,5 +13,5 @@ Changes made: only the outer muscles are kept, grouped by the muscle names used 
 
 - [Three.js](https://threejs.org), MIT license
 - Icons from [Lucide](https://lucide.dev), ISC license
-- Sofia Sans and Sofia Sans Extra Condensed, SIL Open Font License (`fonts/OFL.txt`)
+- VT323 by Peter Hull, SIL Open Font License (`fonts/OFL.txt`)
 - Design checked with [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0) and [Hallmark](https://github.com/Nutlope/hallmark) (MIT)

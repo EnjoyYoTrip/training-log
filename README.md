@@ -13,6 +13,7 @@ A workout and meal tracker made for a phone, with a 3D body that lights up as yo
 - Reads a week you paste as plain text and puts each day in place
 - Fills the next week from this one: the same, or with a little more weight, a set or a rep (progressive overload), set for all or per exercise
 - Changes a workout to strength, muscle size, endurance, power, short on time, a light week, dumbbells only or no equipment
+- Moves a missed workout to the next day, and slides planned days behind it
 - Lights up a 3D body for each muscle you train. Drag to spin it, or tap a muscle to zoom in and find exercises
 - Logs meals with calories, protein, carbs and fat, plus daily targets
 - Lists past workouts so you can repeat one
@@ -41,7 +42,7 @@ Each muscle is its own shape, taken from an open anatomy model and made small en
 - `index.html`: the whole app
 - `body.js`: the body model (CC BY-SA 4.0), made by `tools/build_body.py`
 - `three.module.min.js`: [Three.js](https://threejs.org) 0.170, for the 3D body (MIT license)
-- `fonts/`: Sofia Sans and Sofia Sans Extra Condensed (SIL Open Font License)
+- `fonts/`: VT323 (SIL Open Font License)
 - `manifest.webmanifest`, `sw.js`, `icon-*.png`: home screen icon and offline use
 
 ## Ideas for later
