@@ -21,6 +21,7 @@ A workout and meal tracker made for a phone, with a 3D body that lights up as yo
 - Moves a missed workout to the next day, and slides planned days behind it
 - Lights up a 3D body for each muscle you train. Drag to spin it, or tap a muscle to zoom in and find exercises
 - Logs meals with calories, protein, carbs and fat, plus daily targets
+- Has a profile page: name, PIN, dark or light mode, seven colors, bigger text, effects, training rules and backup
 - Lists past workouts so you can repeat one
 
 ## Where your log is saved
@@ -28,7 +29,7 @@ A workout and meal tracker made for a phone, with a 3D body that lights up as yo
 - **Inside Claude:** in your Claude account.
 - **Any other browser:** in that browser, on that device only. Clearing website data erases it, so save a copy now and then.
 
-The two don't sync. To move your log, open **History**, tap **Copy my log**, then use **Load a log** on the other device. Loading only adds what's missing.
+The two don't sync. To move your log, open your **Profile** (top right) or **History**, tap **Copy my log**, then use **Load a log** on the other device. Loading only adds what's missing.
 
 The "Estimate the numbers" button for meals only works inside Claude.
 
