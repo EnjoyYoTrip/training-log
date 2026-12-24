@@ -2,13 +2,15 @@
 
 A workout and meal tracker made for a phone, with a 3D body that lights up as you train.
 
+**[Open the app](https://enjoyyotrip.github.io/training-log/)**
+
 ![The app on a phone: 3D body map, workout log and meals](docs/screenshot.png)
 
 ## What it does
 
 - Logs exercises, weights and reps, and shows what you did last time
 - Follows a push, pull, legs, upper, lower split and suggests the next day
-- Lights up a 3D body for each muscle you train. Drag to spin it, or tap a muscle to find exercises
+- Lights up a 3D body for each muscle you train. Drag to spin it, or tap a muscle to zoom in and find exercises
 - Logs meals with calories, protein, carbs and fat, plus daily targets
 - Lists past workouts so you can repeat one
 
@@ -23,17 +25,18 @@ The "Estimate the numbers" button for meals only works inside Claude.
 
 ## Run it
 
-Open `index.html` in a browser. To use it like an app on a phone, put these files on any https website, open it and add it to the home screen. It then works offline too.
+Open `index.html` in a browser. To use it like an app on a phone, open the link above and add it to the home screen. It then works offline too.
 
 The 3D body needs a web address. Opened straight from a folder, the app shows a flat front and back instead.
 
 ## How the 3D body works
 
-The muscles are drawn once as flat outlines. When the app opens, it measures how far each point is from the edge of its outline and uses that to inflate the shapes into rounded forms. No 3D model file is needed.
+Each muscle is its own shape, taken from an open anatomy model and made small enough for a phone. The file holds the left half, and the app mirrors it. Finished sets change a muscle's color. See [CREDITS.md](CREDITS.md) for where the model comes from.
 
 ## Files
 
 - `index.html`: the whole app
+- `body.js`: the body model (CC BY-SA 4.0), made by `tools/build_body.py`
 - `three.module.min.js`: [Three.js](https://threejs.org) 0.170, for the 3D body (MIT license)
 - `fonts/`: Sofia Sans and Sofia Sans Extra Condensed (SIL Open Font License)
 - `manifest.webmanifest`, `sw.js`, `icon-*.png`: home screen icon and offline use
