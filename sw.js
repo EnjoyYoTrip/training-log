@@ -1,5 +1,5 @@
-// Newest version when online, last saved version when offline.
-const CACHE = 'training-log-3';
+// Newest version when online, last saved version when offline or if the website is taken down.
+const CACHE = 'training-log-4';
 const FILES = ['./', 'manifest.webmanifest', 'three.module.min.js', 'body.js', 'fonts/sofia-sans.woff2', 'fonts/sofia-sans-extra-condensed.woff2', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -17,7 +17,7 @@ self.addEventListener('fetch', e => {
           const copy = r.clone();
           e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy)));
         }
-        return r;
+        return r.ok ? r : caches.match(e.request, { ignoreSearch: true }).then(c => c || r);
       })
       .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );

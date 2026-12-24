@@ -10,6 +10,9 @@ A workout and meal tracker made for a phone, with a 3D body that lights up as yo
 
 - Logs exercises, weights and reps, and shows what you did last time
 - Follows a push, pull, legs, upper, lower split and suggests the next day
+- Reads a week you paste as plain text and puts each day in place
+- Fills the next week from this one: the same, or with a little more weight, a set or a rep (progressive overload), set for all or per exercise
+- Changes a workout to strength, muscle size, endurance, power, short on time, a light week, dumbbells only or no equipment
 - Lights up a 3D body for each muscle you train. Drag to spin it, or tap a muscle to zoom in and find exercises
 - Logs meals with calories, protein, carbs and fat, plus daily targets
 - Lists past workouts so you can repeat one
