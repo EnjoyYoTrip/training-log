@@ -276,8 +276,10 @@ bwsquat|Bodyweight squat|quads glutes|adductors hams
 superman|Superman|lowback|glutes rdelt`.split('\n').map(l=>{const[id,n,p,s,u]=l.split('|');return{id,n,p:p.split(' '),s:s?s.split(' '):[],u:(u||'lb reps').split(' ')}});
 const BW=new Set('pushup dip pullup chinup crunch legraise plank sideplank twist backext lunge stepup pike cgpush invrow bridge bwsquat superman'.split(' '));
 const PLANS={Push:['bench','dbshoulder','incdb','latraise','pushdown'],Pull:['pulldown','bbrow','cablerow','facepull','dbcurl'],Legs:['squat','rdl','legpress','legcurl','calfraise'],Upper:['incbench','pullup','dbshoulder','dbrow','hammer','ohext'],Lower:['deadlift','bulgarian','legext','legcurl','hipthrust','seatcalf']};
-/* the split runs in the order above; the next day follows the last one started */
-const nextPlan=()=>{const k=Object.keys(PLANS),d=Object.keys(W).sort().reverse().find(d=>d<day&&k.includes(W[d].plan)&&W[d].ex.some(x=>x.sets.some(s=>s.d)));return d?k[(k.indexOf(W[d].plan)+1)%k.length]:k[0]};
+/* the split: push, pull, legs, rest, upper, lower, rest. A day counts once it has finished sets, or is planned for today or later */
+const REST_AFTER=['Legs','Lower'],counts=d=>PLANS[W[d]?.plan]&&(begun(d)||d>=now()&&W[d].ex.length),lastDay=()=>Object.keys(W).sort().reverse().find(d=>d<day&&counts(d));
+const nextPlan=()=>{const k=Object.keys(PLANS),d=lastDay();return d?k[(k.indexOf(W[d].plan)+1)%k.length]:k[0]};
+const restDay=()=>{const d=shift(day,-1);return!W[day]?.ex.length&&!!counts(d)&&REST_AFTER.includes(W[d].plan)};
 
 /* body: right half drawn from the centre line, then mirrored */
 const ARM='M42 78C58 79 66 94 65 112C69 130 70 146 69 160C74 178 73 200 71 222C76 234 75 250 69 254C62 256 58 244 60 224C54 202 51 182 50 162C46 146 43 130 40 112Z',
@@ -415,8 +417,8 @@ return`<article class="ex${fresh1?' new':''}" style="animation-delay:${i*.05}s" 
 <div class="set hd"><span></span><span>${esc(e.u[0])}</span><span>${esc(e.u[1])}</span><span>Done</span></div>
 ${it.sets.map((s,j)=>{const g=l&&(l.s[j]||l.s.at(-1));return`<div class="set ${s.d?'d':''}" data-j="${j}"><b>${j+1}</b><input id="w-${i}-${j}" data-f="w" inputmode="decimal" aria-label="Set ${j+1} ${esc(e.u[0])}" value="${s.w??''}" placeholder="${g?.w??(BW.has(e.id)?'BW':'')}"><input id="r-${i}-${j}" data-f="r" inputmode="decimal" aria-label="Set ${j+1} ${esc(e.u[1])}" value="${s.r??''}" placeholder="${g?.r??''}"><button class="ck" data-a="ck" aria-label="Set ${j+1} done" aria-pressed="${!!s.d}">${I('check')}</button><button class="ic" data-a="dels" aria-label="Remove set ${j+1}">${I('x')}</button></div>`}).join('')}
 <button class="text wide" data-a="adds">${I('plus')}Add set</button></article>`}).join(''):
-`${W[day]?.missed?'<p class="missed">Missed this one. The workout moved to the next day.</p>':''}<p>Next in your split is ${nextPlan()}. Pick a day to load it, or add exercises one at a time.</p><div class="plans">${[nextPlan(),...Object.keys(PLANS).filter(k=>k!==nextPlan())].map((k,i)=>`<button data-plan="${k}" ${i?'':'class="go"'}><div>${k} day<span>${mine(k).slice(0,3).map(x=>exOf(x.id).n).join(', ')}</span></div>${I('chevron-right')}</button>`).join('')}</div><br>`;
-$('wname').textContent=x.length&&PLANS[wk().plan]?wk().plan+' day':x.length?'Workout':day===now()?'Nothing logged today':(day>now()?'Nothing planned ':'Nothing logged ')+nice(day);fresh1=false;acts();
+`${W[day]?.missed&&!restDay()?'<p class="missed">Missed this one. The workout moved to the next day.</p>':''}<p>${restDay()?`Your split rests today. ${nextPlan()} is up next. You can still pick a day if you want to train.`:`Next in your split is ${nextPlan()}. Pick a day to load it, or add exercises one at a time.`}</p><div class="plans">${[nextPlan(),...Object.keys(PLANS).filter(k=>k!==nextPlan())].map((k,i)=>`<button data-plan="${k}" ${i||restDay()?'':'class="go"'}><div>${k} day<span>${mine(k).slice(0,3).map(x=>exOf(x.id).n).join(', ')}</span></div>${I('chevron-right')}</button>`).join('')}</div><br>`;
+$('wname').textContent=x.length&&PLANS[wk().plan]?wk().plan+' day':x.length?'Workout':restDay()?'Rest day':day===now()?'Nothing logged today':(day>now()?'Nothing planned ':'Nothing logged ')+nice(day);fresh1=false;acts();
 prog()}
 function prog(){const a=wk().ex.flatMap(x=>x.sets.map(s=>[s,exOf(x.id)])),d=a.filter(([s])=>s.d),v=d.reduce((t,[s,e])=>t+(e.u[0]==='lb'&&e.u[1]==='reps'?(s.w||0)*(s.r||0):0),0);
 const say=n=>$('prog').textContent=a.length?`${d.length} of ${setsT(a.length)} done${n?`, ${Math.round(n).toLocaleString('en-US')} lb lifted`:''}`:'';
@@ -574,7 +576,7 @@ while(carry){d=shift(d,1);if(begun(d))continue;old[d]=clone(W[d]||{date:d,ex:[]}
 if(moved[0]<=MAXD())day=moved[0];fresh1=true;render();
 toast(`Marked ${nice(d0)} as missed. ${W[moved[0]].plan?W[moved[0]].plan+' day':'Workout'} moved to ${nice(moved[0])}${moved.length>1?`, ${moved.length-1} more moved too`:''}`,()=>{for(const k in old)if(!begun(k)){W[k]=old[k];save('w-'+k)}day=d0;render()})}
 $('acts').onclick=e=>{const a=e.target.closest('button')?.dataset.go;if(a)({skip,paste:pasteWeek,week:planWeek,type:typeSheet})[a]()};
-function acts(){const x=wk().ex.length,w=weekOf(day).some(d=>W[d]?.ex.length);$('acts').innerHTML=(!begun(day)&&!W[day]?.missed?`<button data-go="skip">${I('skip-forward')}Missed it</button>`:'')+(x?`<button data-go="type">${I('shuffle')}Change workout</button>`:'')+(w?`<button data-go="week">${I('calendar-plus')}Fill next week</button>`:'')+`<button data-go="paste">${I('clipboard-paste')}Paste a week</button>`}
+function acts(){const x=wk().ex.length,w=weekOf(day).some(d=>W[d]?.ex.length);$('acts').innerHTML=(!begun(day)&&!W[day]?.missed&&!restDay()?`<button data-go="skip">${I('skip-forward')}Missed it</button>`:'')+(x?`<button data-go="type">${I('shuffle')}Change workout</button>`:'')+(w?`<button data-go="week">${I('calendar-plus')}Fill next week</button>`:'')+`<button data-go="paste">${I('clipboard-paste')}Paste a week</button>`}
 
 /* meals */
 const MF={k:['mk','Calories',''],p:['mp','Protein','g'],c:['mc','Carbs','g'],f:['mf','Fat','g']};
