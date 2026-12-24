@@ -16,6 +16,7 @@ A workout and meal tracker made for a phone, with a 3D body that lights up as yo
 - Finds foods and brands in a list of 203,000, and shows the closest ones when there's no exact match. Food data from [OpenNutrition](https://www.opennutrition.app) and © [Open Food Facts](https://world.openfoodfacts.org) contributors
 - Keeps a meal plan you log with one tap
 - Has a coach, powered by Claude, that answers questions and changes your log when you ask. Works inside Claude only
+- Shows how to do each of its 101 built-in exercises: steps, form cues, mistakes to avoid, easier and harder versions
 - Swaps one exercise for another in place
 - Moves a missed workout to the next day, and slides planned days behind it
 - Lights up a 3D body for each muscle you train. Drag to spin it, or tap a muscle to zoom in and find exercises
@@ -46,6 +47,7 @@ Each muscle is its own shape, taken from an open anatomy model and made small en
 - `index.html`: the whole app
 - `body.js`: the body model (CC BY-SA 4.0), made by `tools/build_body.py`
 - `foods.js`: the food list (Open Database License 1.0), made by the two `tools/foods_*.py` scripts
+- `howto.js`: how to do each exercise (Apache License 2.0), adapted from [IronM](https://github.com/thetahealth/ironm)
 - `three.module.min.js`: [Three.js](https://threejs.org) 0.170, for the 3D body (MIT license)
 - `fonts/`: VT323 (SIL Open Font License)
 - `manifest.webmanifest`, `sw.js`, `icon-*.png`: home screen icon and offline use
