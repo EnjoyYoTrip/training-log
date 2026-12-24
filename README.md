@@ -16,6 +16,7 @@ A workout and meal tracker made for a phone, with a 3D body that lights up as yo
 - Finds foods and brands in a list of 203,000, and shows the closest ones when there's no exact match. Food data from [OpenNutrition](https://www.opennutrition.app) and © [Open Food Facts](https://world.openfoodfacts.org) contributors
 - Keeps a meal plan you log with one tap
 - Has a coach, powered by Claude, that answers questions and changes your log when you ask. Works inside Claude only
+- Swaps one exercise for another in place
 - Moves a missed workout to the next day, and slides planned days behind it
 - Lights up a 3D body for each muscle you train. Drag to spin it, or tap a muscle to zoom in and find exercises
 - Logs meals with calories, protein, carbs and fat, plus daily targets

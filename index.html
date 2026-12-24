@@ -427,7 +427,7 @@ fit();document.querySelector('.bodies').hidden=true;$('turn').hidden=false;box.p
 let fresh1=false,lbs=0,lbday='',cnt=0;
 function train(){const x=wk().ex;
 $('exs').innerHTML=x.length?x.map((it,i)=>{const e=exOf(it.id),l=last(it.id);
-return`<article class="ex${fresh1?' new':''}" style="animation-delay:${i*.05}s" data-i="${i}"><div class="top"><button class="name" data-a="info"><h3>${esc(e.n)}</h3></button><button class="ic" data-a="up" aria-label="Move ${esc(e.n)} up" ${i?'':'hidden'}>${I('arrow-up')}</button><button class="ic" data-a="del" aria-label="Remove ${esc(e.n)}">${I('x')}</button></div>
+return`<article class="ex${fresh1?' new':''}" style="animation-delay:${i*.05}s" data-i="${i}"><div class="top"><button class="name" data-a="info"><h3>${esc(e.n)}</h3></button><button class="ic" data-a="up" aria-label="Move ${esc(e.n)} up" ${i?'':'hidden'}>${I('arrow-up')}</button><button class="ic" data-a="swap" aria-label="Change ${esc(e.n)} to another exercise">${I('shuffle')}</button><button class="ic" data-a="del" aria-label="Remove ${esc(e.n)}">${I('x')}</button></div>
 <p class="last">${l?`${nice(l.d)}: <b>${esc(sum(e,l.s))}</b>`:'First time logging this'}</p>
 <div class="set hd"><span></span><span>${esc(e.u[0])}</span><span>${esc(e.u[1])}</span><span>Done</span></div>
 ${it.sets.map((s,j)=>{const g=l&&(l.s[j]||l.s.at(-1));return`<div class="set ${s.d?'d':''}" data-j="${j}"><b>${j+1}</b><input id="w-${i}-${j}" data-f="w" inputmode="decimal" aria-label="Set ${j+1} ${esc(e.u[0])}" value="${s.w??''}" placeholder="${g?.w??(BW.has(e.id)?'BW':'')}"><input id="r-${i}-${j}" data-f="r" inputmode="decimal" aria-label="Set ${j+1} ${esc(e.u[1])}" value="${s.r??''}" placeholder="${g?.r??''}"><button class="ck" data-a="ck" aria-label="Set ${j+1} done" aria-pressed="${!!s.d}">${I('check')}</button><button class="ic" data-a="dels" aria-label="Remove set ${j+1}">${I('x')}</button></div>`}).join('')}
@@ -449,7 +449,7 @@ const pop=(i,j)=>{const r=document.querySelector(`.ex[data-i="${i}"] .set[data-j
 $('exs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 if(b.dataset.plan){wk().plan=b.dataset.plan;wk().ex=mine(b.dataset.plan);fresh1=true;changed();$('train').scrollIntoView({behavior:'smooth'});return fig?.face(wk().ex.flatMap(x=>exOf(x.id).p))}
 const i=+b.closest('.ex').dataset.i,x=wk().ex,it=x[i],row=b.closest('.set'),j=+row?.dataset.j,s=it.sets[j],d=day,a=b.dataset.a;
-if(a==='info')return detail(it.id);
+if(a==='info')return detail(it.id,i);if(a==='swap')return picker(exOf(it.id).p[0],i);
 if(a==='up')[x[i-1],x[i]]=[x[i],x[i-1]];
 if(a==='del'){x.splice(i,1);toast(exOf(it.id).n+' removed',()=>{(W[d]??={date:d,ex:[]}).ex.splice(i,0,it);save('w-'+d);train();stage()})}
 if(a==='dels'){it.sets.splice(j,1);toast('Set removed',()=>{it.sets.splice(j,0,s);if(W[d]&&!W[d].ex.includes(it))return;save('w-'+d);train();stage()})}
@@ -463,17 +463,21 @@ save('w-'+day);prog();stage()});
 /* exercise picker and detail */
 const dlg=$('dlg'),din=$('din'),head=t=>`<div class="row"><h2 class="grow">${esc(t)}</h2><button class="ic" data-close aria-label="Close">${I('x')}</button></div>`;
 const mdlg=$('mdlg');for(const d of[dlg,mdlg])d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()});mdlg.addEventListener('close',()=>{if(editing)resetM()});
-function picker(m=''){din.innerHTML=head('Add exercise')+`<input id="q" type="search" placeholder="Search exercises" aria-label="Search exercises"><select id="qm" aria-label="Muscle"><option value="">All muscles</option>${Object.entries(MU).map(([k,v])=>`<option value="${k}" ${k===m?'selected':''}>${v}</option>`).join('')}</select><div id="ql"></div>
-<details><summary>Make your own exercise</summary><form id="cf"><input id="cn" required maxlength="60" placeholder="Exercise name" aria-label="Exercise name"><p class="mute">Which muscles does it work?</p><div class="mus">${Object.entries(MU).map(([k,v])=>`<label><input type="checkbox" value="${k}" id="c-${k}">${v}</label>`).join('')}</div><button class="go">Create and add</button></form></details>`;
-const list=()=>{const q=$('q').value.toLowerCase().trim(),mm=$('qm').value;const hit=allEx().filter(e=>e.n.toLowerCase().includes(q)),inM=hit.filter(e=>!mm||e.p.includes(mm)||e.s.includes(mm)),r=(inM.length||!q?inM:hit).sort((a,b)=>mm?b.p.includes(mm)-a.p.includes(mm):0);
+/* put another exercise in this spot; finished sets stay under the old name, unless all are finished, then the entry is renamed */
+function swapEx(i,id){const d=day,x=wk().ex,it=x[i];dlg.close();if(!it)return;const old=clone(x),was=exOf(it.id),done=it.sets.filter(s=>s.d),todo=it.sets.filter(s=>!s.d);
+if(done.length&&!todo.length)it.id=id;else{const keepR=!last(id)&&was.u[1]===exOf(id).u[1],sets=(todo.length?todo:[{},{},{}]).map(s=>({w:null,r:keepR?s.r??null:null,d:false}));x.splice(i,1,...(done.length?[{...it,sets:done}]:[]),{id,sets})}
+changed();fig?.face(exOf(id).p);toast(was.n+' changed to '+exOf(id).n,()=>{W[d]={...(W[d]||{date:d}),ex:old};save('w-'+d);render()})}
+function picker(m='',at=null){const cur=at==null?'':wk().ex[at].id;din.innerHTML=head(at==null?'Add exercise':'Change '+exOf(cur).n)+`<input id="q" type="search" placeholder="Search exercises" aria-label="Search exercises"><select id="qm" aria-label="Muscle"><option value="">All muscles</option>${Object.entries(MU).map(([k,v])=>`<option value="${k}" ${k===m?'selected':''}>${v}</option>`).join('')}</select><div id="ql"></div>
+<details><summary>Make your own exercise</summary><form id="cf"><input id="cn" required maxlength="60" placeholder="Exercise name" aria-label="Exercise name"><p class="mute">Which muscles does it work?</p><div class="mus">${Object.entries(MU).map(([k,v])=>`<label><input type="checkbox" value="${k}" id="c-${k}">${v}</label>`).join('')}</div><button class="go">${at==null?'Create and add':'Create and use'}</button></form></details>`;
+const list=()=>{const q=$('q').value.toLowerCase().trim(),mm=$('qm').value;const hit=allEx().filter(e=>e.id!==cur&&e.n.toLowerCase().includes(q)),inM=hit.filter(e=>!mm||e.p.includes(mm)||e.s.includes(mm)),r=(inM.length||!q?inM:hit).sort((a,b)=>mm?b.p.includes(mm)-a.p.includes(mm):0);
 $('ql').innerHTML=r.map(e=>{const l=last(e.id,shift(day,1));return`<button class="pick" data-id="${esc(e.id)}">${esc(e.n)}<span class="mute">${esc(l?'Last: '+sum(e,l.s):e.p.map(k=>MU[k]).join(', '))}</span></button>`}).join('')||'<p class="mute">No match. Make your own below.</p>'};
 list();$('q').oninput=$('qm').onchange=list;
 $('ql').onclick=e=>{const b=e.target.closest('[data-id]');if(b)add(b.dataset.id)};
-const add=id=>{addEx(id);dlg.close();show('train');changed();$('exs').lastElementChild.scrollIntoView({block:'center',behavior:'smooth'})};
+const add=id=>{if(at!=null)return swapEx(at,id);addEx(id);dlg.close();show('train');changed();$('exs').lastElementChild.scrollIntoView({block:'center',behavior:'smooth'})};
 $('cf').onsubmit=e=>{e.preventDefault();const p=[...$('cf').querySelectorAll(':checked')].map(c=>c.value),id='c'+Date.now().toString(36);P.custom=[...(P.custom||[]),{id,n:$('cn').value.trim(),p,s:[],u:['lb','reps']}];save('p');add(id)};
 dlg.showModal();din.scrollTop=0}
-function detail(id){const e=exOf(id),ds=Object.keys(W).sort().reverse().map(d=>({d,s:W[d].ex.filter(x=>x.id===id).flatMap(x=>x.sets.filter(s=>s.d))})).filter(x=>x.s.length).slice(0,20),top=x=>Math.max(0,...x.s.map(s=>s.w||0)),mx=Math.max(1,...ds.map(top));
-din.innerHTML=head(e.n)+`<p class="mute">${esc('Works '+(e.p.map(k=>MU[k]).join(', ')||'no set muscle')+(e.s.length?'. Assists: '+e.s.map(k=>MU[k]).join(', '):''))}</p>`+(ds.map(x=>`<div><b>${nice(x.d)}</b><p>${esc(x.s.map(s=>s.w!=null?`${s.w} ${e.u[0]} × ${s.r??'–'}`:`${s.r??'–'} ${e.u[1]}`).join(', '))}</p>${top(x)?`<div class="bar" style="width:${top(x)/mx*100}%"></div>`:''}</div>`).join('')||'<p>No finished sets yet. Your past sets will list here.</p>');dlg.showModal()}
+function detail(id,at){const e=exOf(id),ds=Object.keys(W).sort().reverse().map(d=>({d,s:W[d].ex.filter(x=>x.id===id).flatMap(x=>x.sets.filter(s=>s.d))})).filter(x=>x.s.length).slice(0,20),top=x=>Math.max(0,...x.s.map(s=>s.w||0)),mx=Math.max(1,...ds.map(top));
+din.innerHTML=head(e.n)+`<p class="mute">${esc('Works '+(e.p.map(k=>MU[k]).join(', ')||'no set muscle')+(e.s.length?'. Assists: '+e.s.map(k=>MU[k]).join(', '):''))}</p>`+`<button class="wide" id="dsw">${I('shuffle')}Change exercise</button>`+(ds.map(x=>`<div><b>${nice(x.d)}</b><p>${esc(x.s.map(s=>s.w!=null?`${s.w} ${e.u[0]} × ${s.r??'–'}`:`${s.r??'–'} ${e.u[1]}`).join(', '))}</p>${top(x)?`<div class="bar" style="width:${top(x)/mx*100}%"></div>`:''}</div>`).join('')||'<p>No finished sets yet. Your past sets will list here.</p>');$('dsw').onclick=()=>{dlg.close();picker(e.p[0],at)};dlg.showModal()}
 
 /* ---- planning: paste a week, fill next week, change the workout type ---- */
 const monday=d=>shift(d,-(dt(d).getDay()+6)%7),weekOf=d=>Array.from({length:7},(_,i)=>shift(monday(d),i)),MAXD=()=>shift(now(),28);
